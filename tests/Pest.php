@@ -1,5 +1,10 @@
 <?php
 
+use App\Ai\DTOs\ArticleDraft;
+use App\Ai\DTOs\BriefFinding;
+use App\Ai\DTOs\DraftSection;
+use App\Ai\DTOs\FindingSource;
+use App\Ai\DTOs\LegalClaim;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,6 +22,9 @@ use Tests\TestCase;
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
+
+// Tests unitaires du système d'articles : pas de base de données, mais la configuration (référentiels).
+pest()->extend(TestCase::class)->in('Unit/Ai');
 
 /*
 |--------------------------------------------------------------------------
@@ -47,4 +55,47 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/*
+|--------------------------------------------------------------------------
+| Fixtures du système d'articles juridiques
+|--------------------------------------------------------------------------
+|
+| Références visiblement fictives (« Article TEST-1 ») : elles ne peuvent pas passer pour du droit réel.
+*/
+
+function fixtureFinding(string $id = 'FIND001', string $reference = 'Article TEST-1', string $quote = 'Règle fictive de test applicable aux contrats fictifs.'): BriefFinding
+{
+    return new BriefFinding(
+        id: $id,
+        statement: 'Une règle fictive s’applique aux contrats fictifs.',
+        conditions: [],
+        exceptions: [],
+        sources: [new FindingSource('DOC000001', $reference, 'Texte fictif', 'https://example.test/doc', 'Autorité fictive', $quote)],
+    );
+}
+
+/**
+ * Brouillon valide : une affirmation CLAIM001 dans SEC001, appuyée par FIND001.
+ *
+ * @param  array<string, mixed>  $overrides  Arguments nommés du constructeur d'ArticleDraft.
+ */
+function fixtureDraft(array $overrides = []): ArticleDraft
+{
+    return new ArticleDraft(...array_merge([
+        'title' => 'Licenciement pour faute grave : les règles',
+        'slug' => 'licenciement-faute-grave',
+        'metaTitle' => 'Licenciement pour faute grave : ce qu’il faut savoir',
+        'metaDescription' => 'Comprendre le cadre du licenciement pour faute grave.',
+        'introduction' => 'Le licenciement pour faute grave est un sujet qui suscite de nombreuses questions.',
+        'sections' => [
+            new DraftSection('SEC001', null, 2, 'Le cadre applicable', 'La règle fictive est posée par l’article TEST-1. [[CLAIM001]]'),
+        ],
+        'conclusion' => 'Un avocat peut vous aider à analyser votre situation.',
+        'faq' => [],
+        'legalClaims' => [
+            new LegalClaim('CLAIM001', 'SEC001', 'La règle fictive est posée par l’article TEST-1.', ['FIND001']),
+        ],
+    ], $overrides));
 }

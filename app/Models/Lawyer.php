@@ -7,10 +7,12 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
-#[Fillable(['firstname', 'lastname'])]
+#[Fillable(['firstname', 'lastname', 'user_id'])]
 #[Hidden(['created_at', 'updated_at'])]
 class Lawyer extends Model
 {
@@ -32,6 +34,38 @@ class Lawyer extends Model
     public function firms(): BelongsToMany
     {
         return $this->belongsToMany(Firm::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return HasMany<LawyerCertification, $this>
+     */
+    public function certifications(): HasMany
+    {
+        return $this->hasMany(LawyerCertification::class);
+    }
+
+    /**
+     * @return HasMany<LawyerDominantActivity, $this>
+     */
+    public function dominantActivities(): HasMany
+    {
+        return $this->hasMany(LawyerDominantActivity::class);
+    }
+
+    /**
+     * @return HasMany<LawyerConfirmedDomain, $this>
+     */
+    public function confirmedDomains(): HasMany
+    {
+        return $this->hasMany(LawyerConfirmedDomain::class);
     }
 
     public function phoneNumbers(): MorphMany
