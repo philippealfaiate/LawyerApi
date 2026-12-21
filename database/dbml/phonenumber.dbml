@@ -1,0 +1,32 @@
+table firms {   
+    id int [pk, increment]
+}
+
+table offices {
+    id int [pk, increment]
+    firm_id int [ref: > firms.id]
+    address string
+}
+
+table lawyers {
+    id int [pk, increment]
+    office_id int [ref: > offices.id]
+    email string
+}
+
+table office_lawyers {
+    id int [pk, increment]
+    office_id int [ref: > offices.id]
+    lawyer_id int [ref: > lawyers.id]
+    email varchar
+}
+
+table phone_numbers {
+    id int [pk, increment]
+    phoneable_type varchar
+    phoneable_id int
+    phone_e164 varchar
+}
+ref: phone_numbers.phoneable_id > offices.id
+ref: phone_numbers.phoneable_id > lawyers.id
+ref: phone_numbers.phoneable_id > office_lawyers.id
